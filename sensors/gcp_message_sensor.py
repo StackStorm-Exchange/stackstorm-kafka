@@ -6,7 +6,7 @@ from kafka import KafkaConsumer
 
 class KafkaGCPMessageSensor(Sensor):
     """
-    Read multiple topics from Apache Kafka cluster and auto-commit offset (mark tasks as finished).
+    Read multiple topics from Apache Kafka cluster and commit offsets after dispatch.
     If responded topic message is JSON - try to convert it to object for reuse inside st2.
     """
     TRIGGER = 'kafka.new_GCPmessage'
@@ -94,8 +94,7 @@ class KafkaGCPMessageSensor(Sensor):
                 'message': message.value,
             }
             self._sensor_service.dispatch(trigger=self.TRIGGER, payload=payload)
-            # Mark this message as fully consumed
-            self._consumer.task_done(message)
+            # Commit after StackStorm has accepted the dispatched trigger.
             self._consumer.commit()
 
     def cleanup(self):
